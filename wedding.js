@@ -16,3 +16,6 @@ q('.viewer-close').onclick=()=>viewer.close();viewer.addEventListener('close',()
 viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});viewer.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 let start=0;viewer.addEventListener('touchstart',e=>{start=e.touches[0].clientX},{passive:true});viewer.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>50)step(dx<0?1:-1)},{passive:true});
 })();
+
+/* ép font chữ thư pháp cho câu Love makes (luật layer !important đang đè CSS) */
+(function(){function f(){document.querySelectorAll('[class*="__loveQuote"]').forEach(function(e){e.style.setProperty('font-family','VanhungWedding,greatVibes,cursive','important')})}f();setTimeout(f,500);setTimeout(f,2000);new MutationObserver(f).observe(document.body,{childList:true,subtree:true})})();
