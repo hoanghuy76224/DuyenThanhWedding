@@ -8,3 +8,7 @@ html body [class*=__closingNames] span{font-size:clamp(21px,6.3vw,52px)!importan
 html body [class*=__closingNames] i{font-size:clamp(17px,4.8vw,36px)!important}
 #preview{position:fixed;left:8px;right:auto!important;bottom:8px;width:auto!important;z-index:1000;pointer-events:none;padding:3px 9px;border-radius:20px;background:#fff5e9ed;color:#6e283a;font:11px/1.5 Georgia}
 .reply p{margin:12px auto 0;max-width:420px;line-height:1.7}.reply textarea{border:1px solid #c6a6a1;border-radius:4px;background:#fff9ef;padding:10px;color:inherit;font:inherit;width:100%;resize:vertical}#rsvp label[hidden]{display:none!important}.reply h2{font-size:clamp(29px,7vw,48px)!important}
+
+/* sửa 01/12: font câu Love makes + tên album gọn 2 dòng */
+html body [class*=__loveQuote]{font-family:VanhungWedding,greatVibes,cursive!important;font-size:clamp(26px,7vw,38px)!important;padding-left:0!important;text-align:center;line-height:1.5!important}
+@media(max-width:600px){.film-caption>span{font-size:clamp(17px,5.2vw,30px)!important;line-height:1.35!important}}
