@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quản trị · Duyên & Thành</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Georgia,serif;background:#f4ece2;color:#4a1d2a}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:6px 0 12px}h2{font-size:16px;margin:0 0 8px}
+input,select,button{font:inherit}
+input,select{padding:9px 11px;border:1px solid #d3a9a9;border-radius:10px;background:#fff8f0;color:#4a1d2a;max-width:100%}
+button{padding:9px 14px;border:0;border-radius:10px;background:#722a3c;color:#fff;cursor:pointer}
+button.ghost{background:#fff5e9;color:#722a3c;border:1px solid #d3a9a9}
+button.del{background:none;color:#b3261e;padding:2px 6px}
+.card{background:#fffaf4;border:1px solid #e6cfc0;border-radius:14px;padding:14px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.st{background:#fff5e9;border-radius:12px;padding:10px;text-align:center}.st b{display:block;font-size:22px}.st span{font-size:12px;opacity:.8}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.item{border-top:1px solid #ecd9cb;padding:10px 0}.item:first-child{border-top:0}
+.item .hd{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tag{font-size:12px;padding:2px 9px;border-radius:20px;background:#e3f1e3;color:#2d6a2d;white-space:nowrap}.tag.no{background:#f6dede;color:#9a2b2b}
+.mt{font-size:12px;opacity:.7;display:flex;justify-content:space-between;align-items:center}
+.wish{margin:4px 0;white-space:pre-wrap;word-break:break-word}
+.empty{opacity:.7;padding:8px 0}#gate{max-width:320px;margin:20vh auto;text-align:center}#gate input{width:100%;margin-bottom:10px}
+#app{display:none}.out{display:block;width:100%;margin-top:8px}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<div id="gate" class="card"><h1>Quản trị</h1><input id="pw" type="password" placeholder="Mật khẩu" autocomplete="off"><button id="pwBtn" style="width:100%">Vào</button><p id="pwErr" style="color:#b3261e;margin:8px 0 0"></p></div>
+<div id="app" class="wrap">
+<h1>Duyên & Thành · Quản trị</h1>
+<div class="card"><div class="stats" id="stats"></div></div>
+<div class="card"><h2>Tạo link mời</h2>
+<div class="row"><input id="gname" placeholder="Tên khách (vd: Anh Nam)" style="flex:1;min-width:160px"><button id="gen">Tạo link</button></div>
+<input id="glink" class="out" readonly placeholder="Link sẽ hiện ở đây"><button id="gcopy" class="ghost out">Chép link</button></div>
+<div class="card"><h2>Xác nhận tham dự <small id="cnt"></small></h2>
+<div class="row"><select id="f"><option value="all">Tất cả</option><option value="yes">Có tham dự</option><option value="no">Không tham dự</option></select><button class="ghost" id="reload">Tải lại</button><button class="ghost" id="csv">Xuất CSV</button></div>
+<div id="list"><div class="empty">Đang tải…</div></div></div>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,getDocs,deleteDoc,doc,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const ADMIN_PASSWORD="duyenthanh2027";
+const SITE="https://duyenthanhwedding.khunglongcon.com/";
+const db=getFirestore(initializeApp({apiKey:"AIzaSyDKojhw5-SFWukGSN_oSjw5vxJngrfIogo",authDomain:"vo-iu-dino-848d2.firebaseapp.com",projectId:"vo-iu-dino-848d2",appId:"1:879023470388:web:ecc9128f6f280b26249761"}));
+const COL="rsvp_duyenthanh",$=id=>document.getElementById(id);
+let ALL=[];
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const yes=x=>x.attend==="Có tham dự",num=x=>yes(x)?(parseInt(x.numGuest,10)||0):0;
+const dt=t=>t?(t.toDate?t.toDate():new Date(t)).toLocaleString("vi-VN",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+function login(){if($("pw").value===ADMIN_PASSWORD){try{sessionStorage.setItem("dt_admin","1")}catch(e){}show()}else $("pwErr").textContent="Mật khẩu chưa đúng."}
+function show(){$("gate").style.display="none";$("app").style.display="block";load()}
+$("pwBtn").onclick=login;$("pw").onkeydown=e=>{if(e.key==="Enter")login()};
+try{if(sessionStorage.getItem("dt_admin")==="1")show()}catch(e){}
+async function load(){
+ $("list").innerHTML='<div class="empty">Đang tải…</div>';
+ try{const s=await getDocs(query(collection(db,COL),orderBy("createdAt","desc")));ALL=[];s.forEach(x=>ALL.push({id:x.id,...x.data()}));render()}
+ catch(e){$("list").innerHTML='<div class="empty">Lỗi tải: '+esc(e.message)+'</div>'}
+}
+function render(){
+ const g=ALL.filter(yes),n=ALL.filter(x=>!yes(x)),w=ALL.filter(x=>x.wish&&x.wish.trim());
+ $("stats").innerHTML=[["Phản hồi",ALL.length],["Sẽ đến",g.reduce((a,x)=>a+num(x),0)+" người"],["Không đến",n.length],["Lời chúc",w.length]].map(([l,v])=>`<div class="st"><b>${v}</b><span>${l}</span></div>`).join("");
+ const f=$("f").value,L=ALL.filter(x=>f==="all"||(f==="yes"?yes(x):!yes(x)));
+ $("cnt").textContent="("+L.length+")";
+ $("list").innerHTML=L.length?L.map(x=>`<div class="item"><div class="hd"><b>${esc(x.guestName)}${x.invitedAs&&x.invitedAs!==x.guestName?` <small>(mời: ${esc(x.invitedAs)})</small>`:""}</b><span class="tag ${yes(x)?"":"no"}">${yes(x)?"Sẽ đến · "+num(x)+" người":"Không đến"}</span></div>${yes(x)&&x.event?`<div class="mt"><span>${esc(x.event)}</span></div>`:""}${x.wish?`<div class="wish">${esc(x.wish)}</div>`:""}<div class="mt"><span>${esc(dt(x.createdAt))}</span><button class="del" data-id="${x.id}">Xoá</button></div></div>`).join(""):'<div class="empty">Chưa có xác nhận nào.</div>';
+ document.querySelectorAll(".del").forEach(b=>b.onclick=async()=>{const it=ALL.find(x=>x.id===b.dataset.id);if(!confirm("Xoá "+(it&&it.guestName||"mục này")+"? Không khôi phục được."))return;try{await deleteDoc(doc(db,COL,b.dataset.id));ALL=ALL.filter(x=>x.id!==b.dataset.id);render()}catch(e){alert("Xoá không được: "+e.message)}});
+}
+$("f").onchange=render;$("reload").onclick=load;
+$("gen").onclick=()=>{const v=$("gname").value.trim();$("glink").value=v?SITE+"?to="+encodeURIComponent(v):SITE};
+$("gcopy").onclick=async()=>{const t=$("glink").value;if(!t)return;try{await navigator.clipboard.writeText(t);$("gcopy").textContent="Đã chép ✓";setTimeout(()=>$("gcopy").textContent="Chép link",1500)}catch(e){prompt("Chép:",t)}};
+$("csv").onclick=()=>{const r=[["Khách","Mời với tên","Tham dự","Buổi","Số khách","Lời chúc","Thời gian"]];ALL.forEach(x=>r.push([x.guestName||"",x.invitedAs||"",x.attend||"",x.event||"",num(x),x.wish||"",dt(x.createdAt)]));
+ const csv="﻿"+r.map(a=>a.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="khach-moi-duyen-thanh.csv";document.body.appendChild(a);a.click();a.remove()};
+</script></body></html>
