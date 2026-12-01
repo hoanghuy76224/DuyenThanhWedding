@@ -12,3 +12,5 @@ html body [class*=__closingNames] i{font-size:clamp(17px,4.8vw,36px)!important}
 /* sửa 01/12: font câu Love makes + tên album gọn 2 dòng */
 html body [class*=__loveQuote]{font-family:VanhungWedding,greatVibes,cursive!important;font-size:clamp(26px,7vw,38px)!important;padding-left:0!important;text-align:center;line-height:1.5!important}
 @media(max-width:600px){.film-caption>span{font-size:clamp(17px,5.2vw,30px)!important;line-height:1.35!important}}
+
+html body main p[class*=__loveQuote][class*=__loveQuote][class*=__loveQuote][class]{font-family:VanhungWedding,greatVibes,cursive!important}
