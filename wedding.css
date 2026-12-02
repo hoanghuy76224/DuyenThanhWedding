@@ -14,3 +14,4 @@ html body [class*=__loveQuote]{font-family:VanhungWedding,greatVibes,cursive!imp
 @media(max-width:600px){.film-caption>span{font-size:clamp(17px,5.2vw,30px)!important;line-height:1.35!important}}
 
 html body main p[class*=__loveQuote][class*=__loveQuote][class*=__loveQuote][class]{font-family:VanhungWedding,greatVibes,cursive!important}
+.event-card{background:#681d32;border-color:#c69c87;color:#f9f1e4}.event-card h3,.event-card .event-side,.event-card .event-time,.event-card .event-date,.event-card .event-address{color:#f9f1e4}.event-card .event-rule{background:#c69c87}.event-links a{border-color:#c69c87;color:#f9f1e4}.event-links a:hover{background:#f9f1e4;color:#681d32}.event-address{max-width:none;white-space:nowrap;font-size:clamp(13px,3.8vw,17px)}
